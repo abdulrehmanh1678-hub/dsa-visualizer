@@ -1,0 +1,736 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="514" viewBox="0 0 800 514">
+<style>:root {
+  --bg: #0b1020;
+  --surface: #121a2f;
+  --surface-2: #1a2440;
+  --border: #26324f;
+  --text: #e6ebf5;
+  --muted: #93a0bd;
+  --accent: #6366f1;
+  --accent-2: #818cf8;
+  --bar: #4b5b85;
+  --compare: #f59e0b;
+  --swap: #ef4444;
+  --sorted: #22c55e;
+  --pivot: #a855f7;
+  --path: #38bdf8;
+  --edge: #3c4a6e;
+  --node: #1e2a4a;
+  --radius: 10px;
+  --shadow: 0 8px 30px rgb(0 0 0 / 25%);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --border: #d9dfeb;
+  --text: #161c2d;
+  --muted: #5d6886;
+  --bar: #9aa7c7;
+  --edge: #b7c1d8;
+  --node: #ffffff;
+  --shadow: 0 8px 30px rgb(30 40 80 / 10%);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+h1 {
+  font-size: 17px;
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
+h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 18px 0 8px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  fill: var(--accent);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.tabs button {
+  border: 0;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.tabs button:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--text);
+  background: var(--surface-2);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Layout */
+main {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.view {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  height: 100%;
+  min-height: 0;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  padding: 16px;
+  min-height: 0;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px 18px 24px;
+  overflow-y: auto;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.group label {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.row > input[type='text'],
+.row > input[type='number'],
+.row > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.buttons .btn {
+  flex: 1;
+}
+
+select,
+input[type='text'],
+input[type='number'] {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  width: 100%;
+}
+
+select:focus,
+input:focus,
+button:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 1px;
+}
+
+input[type='range'] {
+  accent-color: var(--accent);
+  width: 100%;
+}
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.icon-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 12px;
+}
+
+.error {
+  color: var(--swap);
+  font-size: 12px;
+  min-height: 0;
+  margin: 0 0 8px;
+}
+
+.error:empty {
+  display: none;
+}
+
+/* Stats */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.stats > div {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.complexity {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.complexity td {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.complexity td:last-child {
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Pseudocode */
+.code {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  counter-reset: line;
+}
+
+.code li {
+  padding: 0 10px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 3px solid transparent;
+}
+
+.code li::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 18px;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.code li.active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-left-color: var(--accent);
+}
+
+/* Chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 30px;
+}
+
+.chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.chip.hot {
+  border-color: var(--compare);
+  color: var(--compare);
+}
+
+.chips:empty::after {
+  content: 'empty';
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Legend */
+.legend {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.sw.compare {
+  background: var(--compare);
+}
+.sw.swap {
+  background: var(--swap);
+}
+.sw.sorted {
+  background: var(--sorted);
+}
+.sw.pivot {
+  background: var(--pivot);
+}
+.sw.path {
+  background: var(--path);
+}
+
+/* Sorting bars */
+.bar {
+  fill: var(--bar);
+}
+.bar.compare {
+  fill: var(--compare);
+}
+.bar.swap,
+.bar.overwrite {
+  fill: var(--swap);
+}
+.bar.sorted {
+  fill: var(--sorted);
+}
+.bar.pivot {
+  fill: var(--pivot);
+}
+
+.bar-label {
+  fill: var(--muted);
+  font-size: 11px;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Trees and graphs */
+.edge {
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+.edge.tree {
+  stroke: var(--accent-2);
+  stroke-width: 3;
+}
+.edge.active {
+  stroke: var(--compare);
+  stroke-width: 4;
+}
+.edge.path {
+  stroke: var(--path);
+  stroke-width: 5;
+}
+.edge.hit {
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+}
+
+.node circle {
+  fill: var(--node);
+  stroke: var(--edge);
+  stroke-width: 2.5;
+}
+
+.node text {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.node.path circle {
+  stroke: var(--path);
+  stroke-width: 3.5;
+}
+.node.current circle,
+.node.frontier circle {
+  stroke: var(--compare);
+  stroke-width: 3.5;
+}
+.node.current circle {
+  fill: color-mix(in srgb, var(--compare) 35%, var(--node));
+}
+.node.processing circle {
+  fill: color-mix(in srgb, var(--swap) 40%, var(--node));
+  stroke: var(--swap);
+}
+.node.found circle,
+.node.visited circle {
+  fill: color-mix(in srgb, var(--sorted) 30%, var(--node));
+  stroke: var(--sorted);
+}
+.node.removed circle {
+  fill: color-mix(in srgb, var(--swap) 40%, var(--node));
+  stroke: var(--swap);
+}
+.node.successor circle {
+  stroke: var(--pivot);
+  stroke-width: 3.5;
+}
+.node.on-path circle {
+  stroke: var(--path);
+  stroke-width: 4;
+}
+.node.selected circle {
+  stroke: var(--accent-2);
+  stroke-dasharray: 4 3;
+  stroke-width: 3;
+}
+
+.dist {
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  font-size: 11px;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.weight-bg {
+  fill: var(--surface);
+}
+
+.weight-label {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.empty-hint {
+  fill: var(--muted);
+  font-size: 14px;
+  text-anchor: middle;
+}
+
+#graph-canvas.mode-node {
+  cursor: copy;
+}
+#graph-canvas.mode-move .node {
+  cursor: grab;
+}
+#graph-canvas.mode-edge .node,
+#graph-canvas.mode-delete .node {
+  cursor: pointer;
+}
+
+.toolbar {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: var(--shadow);
+  flex-wrap: wrap;
+}
+
+.tool {
+  border: 0;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.tool.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.weight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.weight input {
+  width: 58px;
+  padding: 3px 6px;
+}
+
+/* Player */
+.player {
+  display: grid;
+  grid-template-columns: auto 1fr auto 170px;
+  grid-template-areas:
+    'transport scrub count speed'
+    'status status status status';
+  align-items: center;
+  gap: 4px 16px;
+  padding: 10px 20px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.transport {
+  grid-area: transport;
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn.play {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.icon-btn.play .i-pause,
+.playing .icon-btn.play .i-play {
+  display: none;
+}
+
+.playing .icon-btn.play .i-pause {
+  display: block;
+}
+
+.scrub {
+  grid-area: scrub;
+}
+
+.count {
+  grid-area: count;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-width: 90px;
+  text-align: right;
+}
+
+.speed {
+  grid-area: speed;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status {
+  grid-area: status;
+  margin: 0;
+  min-height: 21px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  body {
+    height: auto;
+  }
+
+  main {
+    overflow: visible;
+  }
+
+  .view {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .stage {
+    height: 58vh;
+  }
+
+  .panel {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tabs {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+  }
+
+  .player {
+    position: sticky;
+    bottom: 0;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'transport count'
+      'scrub scrub'
+      'speed speed'
+      'status status';
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+svg { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.caption { fill: var(--text); font-size: 13px; }
+.caption-tag { fill: var(--accent-2); font-size: 13px; font-weight: 600; }
+</style>
+<rect width="100%" height="100%" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<g><rect class="bg" x="0" y="0" width="800" height="480" fill="transparent"></rect><line class="edge" x1="111.6279069767442" y1="246.69767441860463" x2="241.8604651162791" y2="135.06976744186045"></line><line class="edge hit" x1="111.6279069767442" y1="246.69767441860463" x2="241.8604651162791" y2="135.06976744186045" data-edge="0-1"></line><rect class="weight-bg" x="169.24418604651166" y="181.88372093023253" width="15" height="18" rx="5"></rect><text class="weight-label" x="176.74418604651166" y="190.88372093023253">4</text><line class="edge tree" x1="111.6279069767442" y1="246.69767441860463" x2="241.8604651162791" y2="358.3255813953489"></line><line class="edge hit" x1="111.6279069767442" y1="246.69767441860463" x2="241.8604651162791" y2="358.3255813953489" data-edge="0-2"></line><rect class="weight-bg" x="169.24418604651166" y="293.51162790697674" width="15" height="18" rx="5"></rect><text class="weight-label" x="176.74418604651166" y="302.51162790697674">2</text><line class="edge tree" x1="241.8604651162791" y1="135.06976744186045" x2="400" y2="125.76744186046511"></line><line class="edge hit" x1="241.8604651162791" y1="135.06976744186045" x2="400" y2="125.76744186046511" data-edge="1-3"></line><rect class="weight-bg" x="313.43023255813955" y="121.41860465116278" width="15" height="18" rx="5"></rect><text class="weight-label" x="320.93023255813955" y="130.41860465116278">5</text><line class="edge" x1="241.8604651162791" y1="135.06976744186045" x2="400" y2="256"></line><line class="edge hit" x1="241.8604651162791" y1="135.06976744186045" x2="400" y2="256" data-edge="1-4"></line><rect class="weight-bg" x="309.93023255813955" y="186.53488372093022" width="22" height="18" rx="5"></rect><text class="weight-label" x="320.93023255813955" y="195.53488372093022">10</text><line class="edge tree" x1="241.8604651162791" y1="358.3255813953489" x2="400" y2="256"></line><line class="edge hit" x1="241.8604651162791" y1="358.3255813953489" x2="400" y2="256" data-edge="2-4"></line><rect class="weight-bg" x="313.43023255813955" y="298.16279069767444" width="15" height="18" rx="5"></rect><text class="weight-label" x="320.93023255813955" y="307.16279069767444">3</text><line class="edge tree" x1="241.8604651162791" y1="358.3255813953489" x2="400" y2="376.93023255813955"></line><line class="edge hit" x1="241.8604651162791" y1="358.3255813953489" x2="400" y2="376.93023255813955" data-edge="2-5"></line><rect class="weight-bg" x="313.43023255813955" y="358.6279069767442" width="15" height="18" rx="5"></rect><text class="weight-label" x="320.93023255813955" y="367.6279069767442">8</text><line class="edge" x1="400" y1="125.76744186046511" x2="558.1395348837209" y2="172.27906976744185"></line><line class="edge hit" x1="400" y1="125.76744186046511" x2="558.1395348837209" y2="172.27906976744185" data-edge="3-6"></line><rect class="weight-bg" x="471.56976744186045" y="140.02325581395348" width="15" height="18" rx="5"></rect><text class="weight-label" x="479.06976744186045" y="149.02325581395348">3</text><line class="edge tree" x1="400" y1="256" x2="558.1395348837209" y2="172.27906976744185"></line><line class="edge hit" x1="400" y1="256" x2="558.1395348837209" y2="172.27906976744185" data-edge="4-6"></line><rect class="weight-bg" x="471.56976744186045" y="205.13953488372093" width="15" height="18" rx="5"></rect><text class="weight-label" x="479.06976744186045" y="214.13953488372093">4</text><line class="edge active" x1="400" y1="256" x2="558.1395348837209" y2="339.7209302325581"></line><line class="edge hit" x1="400" y1="256" x2="558.1395348837209" y2="339.7209302325581" data-edge="4-7"></line><rect class="weight-bg" x="471.56976744186045" y="288.86046511627904" width="15" height="18" rx="5"></rect><text class="weight-label" x="479.06976744186045" y="297.86046511627904">6</text><line class="edge" x1="400" y1="376.93023255813955" x2="558.1395348837209" y2="339.7209302325581"></line><line class="edge hit" x1="400" y1="376.93023255813955" x2="558.1395348837209" y2="339.7209302325581" data-edge="5-7"></line><rect class="weight-bg" x="471.56976744186045" y="349.3255813953488" width="15" height="18" rx="5"></rect><text class="weight-label" x="479.06976744186045" y="358.3255813953488">1</text><line class="edge" x1="558.1395348837209" y1="172.27906976744185" x2="697.6744186046511" y2="256"></line><line class="edge hit" x1="558.1395348837209" y1="172.27906976744185" x2="697.6744186046511" y2="256" data-edge="6-8"></line><rect class="weight-bg" x="620.4069767441861" y="205.13953488372093" width="15" height="18" rx="5"></rect><text class="weight-label" x="627.9069767441861" y="214.13953488372093">7</text><line class="edge" x1="558.1395348837209" y1="339.7209302325581" x2="697.6744186046511" y2="256"></line><line class="edge hit" x1="558.1395348837209" y1="339.7209302325581" x2="697.6744186046511" y2="256" data-edge="7-8"></line><rect class="weight-bg" x="620.4069767441861" y="288.86046511627904" width="15" height="18" rx="5"></rect><text class="weight-label" x="627.9069767441861" y="297.86046511627904">2</text><line class="edge tree" x1="241.8604651162791" y1="135.06976744186045" x2="241.8604651162791" y2="358.3255813953489"></line><line class="edge hit" x1="241.8604651162791" y1="135.06976744186045" x2="241.8604651162791" y2="358.3255813953489" data-edge="1-2"></line><rect class="weight-bg" x="234.3604651162791" y="237.69767441860466" width="15" height="18" rx="5"></rect><text class="weight-label" x="241.8604651162791" y="246.69767441860466">1</text><g class="node visited" transform="translate(111.6279069767442 246.69767441860463)" data-node="0"><circle r="18"></circle><text>0</text><text class="dist" y="31">d=0</text><text class="dist" y="-26">start</text></g><g class="node visited" transform="translate(241.8604651162791 135.06976744186045)" data-node="1"><circle r="18"></circle><text>1</text><text class="dist" y="31">d=3</text></g><g class="node visited" transform="translate(241.8604651162791 358.3255813953489)" data-node="2"><circle r="18"></circle><text>2</text><text class="dist" y="31">d=2</text></g><g class="node frontier" transform="translate(400 125.76744186046511)" data-node="3"><circle r="18"></circle><text>3</text><text class="dist" y="31">d=8</text></g><g class="node processing" transform="translate(400 256)" data-node="4"><circle r="18"></circle><text>4</text><text class="dist" y="31">d=5</text></g><g class="node frontier" transform="translate(400 376.93023255813955)" data-node="5"><circle r="18"></circle><text>5</text><text class="dist" y="31">d=10</text></g><g class="node frontier" transform="translate(558.1395348837209 172.27906976744185)" data-node="6"><circle r="18"></circle><text>6</text><text class="dist" y="31">d=9</text></g><g class="node frontier" transform="translate(558.1395348837209 339.7209302325581)" data-node="7"><circle r="18"></circle><text>7</text><text class="dist" y="31">d=11</text></g><g class="node" transform="translate(697.6744186046511 256)" data-node="8"><circle r="18"></circle><text>8</text><text class="dist" y="31">d=∞</text><text class="dist" y="-26">target</text></g></g>
+<text class="caption-tag" x="16" y="501">Dijkstra</text>
+<text class="caption" x="90" y="501">Relax 4→7: 11 is better than ∞, update.</text>
+</svg>

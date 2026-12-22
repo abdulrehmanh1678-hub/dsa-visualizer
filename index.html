@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DSA Visualizer: sorting, trees and graphs, step by step</title>
+    <meta
+      name="description"
+      content="Interactive visualizer for sorting algorithms, binary search trees and graph search (BFS, DFS, Dijkstra) with step controls, pseudocode and live statistics."
+    />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="18" width="5" height="11" rx="1.5" />
+          <rect x="10" y="12" width="5" height="17" rx="1.5" />
+          <rect x="17" y="6" width="5" height="23" rx="1.5" />
+          <rect x="24" y="2" width="5" height="27" rx="1.5" />
+        </svg>
+        <h1>DSA Visualizer</h1>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Visualizations">
+        <button role="tab" id="tab-sorting" aria-controls="view-sorting" data-view="sorting">Sorting</button>
+        <button role="tab" id="tab-bst" aria-controls="view-bst" data-view="bst">Binary search tree</button>
+        <button role="tab" id="tab-graph" aria-controls="view-graph" data-view="graph">Graphs</button>
+      </nav>
+      <button id="theme-toggle" class="icon-btn" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- Sorting -->
+      <section class="view" id="view-sorting" role="tabpanel" aria-labelledby="tab-sorting" hidden>
+        <div class="stage">
+          <svg id="sort-canvas" class="canvas" role="img" aria-label="Array shown as bars"></svg>
+        </div>
+        <aside class="panel">
+          <div class="group">
+            <label for="sort-algo">Algorithm</label>
+            <select id="sort-algo"></select>
+          </div>
+          <div class="row">
+            <div class="group">
+              <label for="sort-shape">Input</label>
+              <select id="sort-shape">
+                <option value="random">Random</option>
+                <option value="nearly">Nearly sorted</option>
+                <option value="reversed">Reversed</option>
+                <option value="sorted">Sorted</option>
+                <option value="few-unique">Few unique values</option>
+              </select>
+            </div>
+            <div class="group">
+              <label for="sort-size">Size <output id="sort-size-out">30</output></label>
+              <input id="sort-size" type="range" min="5" max="120" value="30" />
+            </div>
+          </div>
+          <div class="row">
+            <button id="sort-new" class="btn">New array</button>
+            <span class="muted small" id="sort-seed"></span>
+          </div>
+          <form id="sort-custom" class="row">
+            <input id="sort-custom-input" type="text" placeholder="Your numbers, e.g. 5, 3, 8, 1" aria-label="Custom numbers" />
+            <button class="btn" type="submit">Use</button>
+          </form>
+          <p class="error" id="sort-error" role="alert"></p>
+
+          <div class="stats">
+            <div><span class="stat-label">Comparisons</span><span id="sort-comparisons" class="stat-value">0</span></div>
+            <div><span class="stat-label">Writes</span><span id="sort-writes" class="stat-value">0</span></div>
+          </div>
+
+          <table class="complexity" aria-label="Complexity">
+            <tbody id="sort-complexity"></tbody>
+          </table>
+
+          <h2>Pseudocode</h2>
+          <ol id="sort-code" class="code"></ol>
+
+          <ul class="legend">
+            <li><i class="sw compare"></i>Comparing</li>
+            <li><i class="sw swap"></i>Swapping / writing</li>
+            <li><i class="sw pivot"></i>Pivot / current min</li>
+            <li><i class="sw sorted"></i>In final place</li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- BST -->
+      <section class="view" id="view-bst" role="tabpanel" aria-labelledby="tab-bst" hidden>
+        <div class="stage">
+          <svg id="bst-canvas" class="canvas" role="img" aria-label="Binary search tree"></svg>
+        </div>
+        <aside class="panel">
+          <form id="bst-form" class="group">
+            <label for="bst-value">Value (0 to 999)</label>
+            <div class="row">
+              <input id="bst-value" type="number" min="0" max="999" step="1" inputmode="numeric" />
+            </div>
+            <div class="row buttons">
+              <button class="btn primary" type="submit" data-op="insert">Insert</button>
+              <button class="btn" type="button" data-op="delete">Delete</button>
+              <button class="btn" type="button" data-op="search">Search</button>
+            </div>
+          </form>
+          <p class="error" id="bst-error" role="alert"></p>
+          <div class="row buttons">
+            <button class="btn" id="bst-random">Random tree</button>
+            <button class="btn" id="bst-clear">Clear</button>
+          </div>
+          <div class="group">
+            <label for="bst-traversal">Traversal</label>
+            <div class="row">
+              <select id="bst-traversal"></select>
+              <button class="btn" id="bst-traverse">Run</button>
+            </div>
+            <p class="muted small" id="bst-traversal-note"></p>
+          </div>
+          <div class="stats">
+            <div><span class="stat-label">Nodes</span><span id="bst-size" class="stat-value">0</span></div>
+            <div><span class="stat-label">Height</span><span id="bst-height" class="stat-value">0</span></div>
+          </div>
+          <h2>Output</h2>
+          <div id="bst-output" class="chips" aria-live="polite"></div>
+          <ul class="legend">
+            <li><i class="sw path"></i>On the search path</li>
+            <li><i class="sw compare"></i>Current node</li>
+            <li><i class="sw sorted"></i>Found / inserted</li>
+            <li><i class="sw swap"></i>Removed</li>
+            <li><i class="sw pivot"></i>In-order successor</li>
+          </ul>
+          <p class="muted small">Insert, delete and search are O(h): O(log n) when balanced, O(n) when the tree is a line. Try inserting 1, 2, 3, 4, 5 to see the worst case.</p>
+        </aside>
+      </section>
+
+      <!-- Graph -->
+      <section class="view" id="view-graph" role="tabpanel" aria-labelledby="tab-graph" hidden>
+        <div class="stage">
+          <svg id="graph-canvas" class="canvas" role="img" aria-label="Weighted graph"></svg>
+          <div class="toolbar" role="toolbar" aria-label="Edit graph">
+            <button class="tool active" data-mode="move" title="Drag nodes">Move</button>
+            <button class="tool" data-mode="node" title="Click empty space to add a node">Add node</button>
+            <button class="tool" data-mode="edge" title="Click two nodes to connect them">Add edge</button>
+            <button class="tool" data-mode="delete" title="Click a node or edge to delete it">Delete</button>
+            <label class="weight">Weight <input id="graph-weight" type="number" min="0" max="99" value="5" /></label>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="group">
+            <label for="graph-algo">Algorithm</label>
+            <select id="graph-algo"></select>
+          </div>
+          <div class="row">
+            <div class="group">
+              <label for="graph-start">Start</label>
+              <select id="graph-start"></select>
+            </div>
+            <div class="group">
+              <label for="graph-target">Target</label>
+              <select id="graph-target"></select>
+            </div>
+          </div>
+          <div class="row buttons">
+            <button class="btn" id="graph-sample">Sample graph</button>
+            <button class="btn" id="graph-random">Random graph</button>
+          </div>
+          <p class="error" id="graph-error" role="alert"></p>
+          <p class="muted small" id="graph-note"></p>
+          <p class="muted small" id="graph-complexity"></p>
+          <h2 id="graph-frontier-title">Queue</h2>
+          <div id="graph-frontier" class="chips"></div>
+          <h2>Result</h2>
+          <div id="graph-result" class="muted small">Press play to run the algorithm.</div>
+          <ul class="legend">
+            <li><i class="sw compare"></i>In the frontier</li>
+            <li><i class="sw swap"></i>Being processed</li>
+            <li><i class="sw sorted"></i>Done</li>
+            <li><i class="sw path"></i>Path to target</li>
+          </ul>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="player" aria-label="Playback controls">
+      <div class="transport">
+        <button class="icon-btn" id="p-start" aria-label="Go to start" title="Start (Home)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
+        </button>
+        <button class="icon-btn" id="p-back" aria-label="Step back" title="Step back (Left arrow)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5v14L4 12z" /><path d="M17 5h2v14h-2z" /></svg>
+        </button>
+        <button class="icon-btn play" id="p-play" aria-label="Play" title="Play / pause (Space)">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+        </button>
+        <button class="icon-btn" id="p-forward" aria-label="Step forward" title="Step forward (Right arrow)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14l11-7z" /><path d="M5 5h2v14H5z" /></svg>
+        </button>
+        <button class="icon-btn" id="p-end" aria-label="Go to end" title="End (End)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
+        </button>
+      </div>
+      <input id="p-scrub" class="scrub" type="range" min="0" max="0" value="0" aria-label="Step" />
+      <span id="p-count" class="count">0 / 0</span>
+      <label class="speed">Speed <input id="p-speed" type="range" min="1" max="10" value="5" /></label>
+      <p id="status" class="status" aria-live="polite"></p>
+    </footer>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

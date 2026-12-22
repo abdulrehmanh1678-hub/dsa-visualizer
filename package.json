@@ -1,0 +1,39 @@
+{
+  "name": "dsa-visualizer",
+  "version": "1.0.0",
+  "description": "Interactive, step-by-step visualizer for sorting algorithms, binary search trees and graph search (BFS, DFS, Dijkstra).",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "abdulrehmanh1678-hub",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abdulrehmanh1678-hub/dsa-visualizer.git"
+  },
+  "keywords": [
+    "algorithms",
+    "data-structures",
+    "visualization",
+    "sorting",
+    "binary-search-tree",
+    "dijkstra",
+    "bfs",
+    "dfs"
+  ],
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "start": "npx --yes serve -l 5173 .",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "lint": "eslint .",
+    "screenshots": "node scripts/render-screenshots.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0"
+  }
+}
