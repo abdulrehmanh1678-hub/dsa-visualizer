@@ -79,7 +79,7 @@ Because the algorithms are pure and never touch the DOM, they are fully unit-tes
 
 ```bash
 npm ci
-npm test      # 160 tests with Node's built-in test runner
+npm test      # 161 tests with Node's built-in test runner
 npm run lint  # ESLint
 ```
 
